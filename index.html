@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auto Task PR</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f1f3f9;margin:0}
+.header{background:linear-gradient(90deg,#1e3cff,#7c3aed);color:#fff;padding:18px}
+.header b{font-size:24px} .header p{margin:4px 0 0;opacity:.9;font-size:13px}
+.lang{float:right} .lang button{width:auto;padding:6px 12px;border:0;border-radius:20px;background:#fff;color:#1e3cff;font-weight:bold;cursor:pointer}
+.wrap{padding:14px}
+.card{background:#fff;border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+input{width:100%;padding:13px;border:1px solid #ddd;border-radius:12px;font-size:15px;margin:8px 0}
+button{width:100%;padding:15px;border:0;border-radius:14px;font-weight:bold;font-size:16px;cursor:pointer;margin-top:8px}
+.btn-green{background:#16a34a;color:#fff} .btn-red{background:#ef4444;color:#fff}
+.platform{border:1px solid #eee;border-radius:14px;padding:12px;margin-top:10px}
+.badge{background:#eef2ff;color:#1e3cff;padding:4px 8px;border-radius:20px;font-size:12px;font-weight:bold}
+.task{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:14px;padding:12px;margin-top:10px}
+.task a{color:#1e3cff;font-weight:bold;word-break:break-all}
+.small{font-size:12px;color:#666} .ok{color:#16a34a;font-weight:bold}
+.counter{background:#1e3cff;color:#fff;border-radius:14px;padding:14px;text-align:center}
+.counter b{font-size:28px}
+.warn{background:#fef3c7;border:1px solid #f59e0b;border-radius:14px;padding:12px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<div class="header"><div class="lang"><button onclick="setLang('fr')">FR</button> <button onclick="setLang('en')">EN</button></div><b>✦ Auto Task PR</b><p id="sub">Juste ta clé API. Le logiciel détecte tout seul tes comptes déjà liés dans PR.social.</p></div>
+<div class="wrap">
+<div class="warn"><b id="warnTitle">⚠️ GARDEZ CETTE PAGE OUVERTE</b><br><span id="warnText" style="font-size:13px;color:#92400e">Vous pouvez sortir pour aller dans Instagram / TikTok, faire votre tâche, et revenir ici. Mais ne balayez pas la page, ne fermez pas l'onglet.</span></div>
+
+<div class="card">
+<h3 id="t1">1. Ta clé API</h3>
+<p class="small" id="p1">Pas de mot de passe. Pas de cases réseaux sociaux. Juste ta clé. Le logiciel détecte tes comptes et lance le travail.</p>
+<input id="apiKey" type="password" placeholder="Colle ta clé API PR.social ici">
+<button class="btn-green" onclick="detectAndStart()" id="btnStart">▶ DÉTECTER ET DÉMARRER - TRAVAILLER SEUL</button>
+<button class="btn-red" onclick="stopAll()" style="display:none" id="btnStop">■ ARRÊTER</button>
+<p id="status" class="small"></p>
+<div id="detected"></div>
+<p id="autoStatus" class="small">En attente...</p>
+<div id="task"></div>
+</div>
+
+<div class="counter"><b id="count">0</b><br><span id="lCount">Tâches effectuées</span><br><span id="balance">Solde gagné : $0.00</span></div>
+</div>
+
+<script>
+let API='', SERVICES=[], ACCOUNTS=[], RUN=false, BAL=0, CNT=0, LANG='fr';
+const TXT={
+fr:{sub:'Juste ta clé API. Le logiciel détecte tout seul tes comptes déjà liés dans PR.social.',warnTitle:'⚠️ GARDEZ CETTE PAGE OUVERTE',warnText:'Vous pouvez sortir pour aller dans Instagram / TikTok, faire votre tâche, et revenir ici. Mais ne balayez pas la page, ne fermez pas l\'onglet.',t1:'1. Ta clé API',p1:'Pas de mot de passe. Pas de cases réseaux sociaux. Juste ta clé. Le logiciel détecte tes comptes et lance le travail.',btnStart:'▶ DÉTECTER ET DÉMARRER - TRAVAILLER SEUL',btnStop:'■ ARRÊTER',lCount:'Tâches effectuées',need:'Mets d\'abord ta clé API'},
+en:{sub:'Just your API key. The software auto-detects your accounts already linked in PR.social.',warnTitle:'⚠️ KEEP THIS PAGE OPEN',warnText:'You can go out to Instagram / TikTok, do your task, and come back here. But do not swipe away the page.',t1:'1. Your API Key',p1:'No password. No social network boxes. Just your key. The software detects your accounts and starts work.',btnStart:'▶ DETECT AND START - WORK ALONE',btnStop:'■ STOP',lCount:'Tasks done',need:'Enter your API key first'}
+};
+function setLang(l){LANG=l;document.getElementById('sub').innerText=TXT[l].sub;document.getElementById('warnTitle').innerText=TXT[l].warnTitle;document.getElementById('warnText').innerText=TXT[l].warnText;document.getElementById('t1').innerText=TXT[l].t1;document.getElementById('p1').innerText=TXT[l].p1;document.getElementById('btnStart').innerText=TXT[l].btnStart;document.getElementById('btnStop').innerText=TXT[l].btnStop;document.getElementById('lCount').innerText=TXT[l].lCount;}
+let navLang=(navigator.language||'fr').toLowerCase();
+setLang(navLang.startsWith('en')?'en':'fr');
+
+function detectPlatform(name){
+let n=(name||'').toLowerCase();
+if(n.includes('tiktok')) return 'TikTok';
+if(n.includes('youtube')) return 'YouTube';
+if(n.includes('telegram')) return 'Telegram';
+if(n.includes('twitter')) return 'Twitter / X';
+if(n.includes('facebook')) return 'Facebook';
+if(n.includes('likee')) return 'Likee';
+if(n.includes('linkedin')) return 'LinkedIn';
+if(n.includes('twitch')) return 'Twitch';
+if(n.includes('discord')) return 'Discord';
+if(n.includes('threads')) return 'Threads';
+if(n.includes('snapchat')) return 'Snapchat';
+if(n.includes('github')) return 'GitHub';
+if(n.includes('kwai')) return 'Kwai';
+if(n.includes('bluesky')) return 'Bluesky';
+if(n.includes('dzen')) return 'Dzen';
+if(n.includes('bilibili')) return 'Bilibili';
+if(n.includes('kick')) return 'Kick';
+if(n.includes('lemon8')) return 'Lemon8';
+if(n.includes('bandcamp')) return 'Bandcamp';
+if(n.includes('mastodon')) return 'Mastodon';
+if(n.includes('clapper')) return 'Clapper';
+if(n.includes('vk')) return 'VK';
+if(n.includes('reddit')) return 'Reddit';
+if(n.includes('max')) return 'MAX';
+if(n.includes('ok')) return 'OK';
+return 'Instagram';
+}
+async function detectAndStart(){
+API=document.getElementById('apiKey').value.trim();
+if(!API){alert(TXT[LANG].need);return;}
+RUN=true; document.getElementById('btnStart').style.display='none'; document.getElementById('btnStop').style.display='block';
+document.getElementById('status').innerText= LANG==='fr' ? 'Détection de tes comptes...' : 'Detecting your accounts...';
+try{
+let r1=await fetch('https://api.pr.social/api/v1/services?api_token='+encodeURIComponent(API));
+let d1=await r1.json(); SERVICES=d1.services||[];
+let accList=[];
+let tries=['https://api.pr.social/api/v1/accounts?api_token='+encodeURIComponent(API),'https://api.pr.social/api/v1/listAccounts?api_token='+encodeURIComponent(API)];
+for(let url of tries){try{let ra=await fetch(url); let da=await ra.json(); let arr=da.accounts||da.data||da||[]; if(Array.isArray(arr)&&arr.length>0){accList=arr;break;}}catch(e){}}
+ACCOUNTS=[];
+accList.forEach(a=>{let identity=a.identity||a.username||a.name||a.account||a.login; let plat=a.platform||a.network||detectPlatform(a.service_name||''); if(identity) ACCOUNTS.push({account:identity, platform:plat});});
+if(ACCOUNTS.length===0){let one=prompt(LANG==='fr' ? 'Mets juste 1 compte déjà lié (ex: compagnions) :' : 'Enter 1 linked account:'); if(one) ACCOUNTS.push({account:one, platform:'Instagram'});}
+let h=''; ACCOUNTS.forEach(a=>{h+='<div class="platform"><b>'+a.platform+' - '+a.account+'</b> <span class="badge">Détecté</span></div>';});
+document.getElementById('detected').innerHTML=h;
+document.getElementById('status').innerHTML='<span class="ok">'+SERVICES.length+' services, '+ACCOUNTS.length+' compte(s) détecté(s). Travail lancé...</span>';
+let idx=0;
+while(RUN){
+let acc=ACCOUNTS[idx % ACCOUNTS.length]; idx++;
+let svc=SERVICES.find(s=>detectPlatform(s.name)===acc.platform && s.available>0) || SERVICES.find(s=>s.available>0) || SERVICES[0];
+if(!svc){await new Promise(x=>setTimeout(x,10000)); continue;}
+try{
+let r=await fetch('https://api.pr.social/api/v1/getOrder?api_token='+encodeURIComponent(API)+'&service_id='+svc.id+'&account_identity='+encodeURIComponent(acc.account));
+let d=await r.json();
+if(!d.order){document.getElementById('autoStatus').innerText='Aucune tâche pour '+acc.platform+'. J’essaie le suivant...'; await new Promise(x=>setTimeout(x,5000)); continue;}
+let id=d.order.id;
+document.getElementById('task').innerHTML='<div class="task"><b>'+acc.platform+' - '+svc.name+' - Tâche #'+id+'</b><br><a href="'+d.order.url+'" target="_blank">👉 Ouvrir la tâche</a><br><span class="small">Compte : '+acc.account+' - Je vérifie tout seul dans 20 secondes.</span></div>';
+await new Promise(x=>setTimeout(x,20000)); if(!RUN) break;
+let rc=await fetch('https://api.pr.social/api/v1/check?api_token='+encodeURIComponent(API)+'&order_id='+id+'&account_identity='+encodeURIComponent(acc.account));
+let dc=await rc.json();
+if(dc.ok){BAL+=parseFloat(dc.reward||0); CNT++; document.getElementById('count').innerText=CNT; document.getElementById('balance').innerText=(LANG==='fr'?'Solde gagné : $':'Balance earned: $')+BAL.toFixed(4); document.getElementById('autoStatus').innerText='✅ '+CNT+' tâche(s) - Payé $'+dc.reward+' sur '+acc.platform;}
+else{document.getElementById('autoStatus').innerText='Pas encore vérifié sur '+acc.platform+', je passe à la suivante...';}
+await new Promise(x=>setTimeout(x,10000));
+}catch(e){await new Promise(x=>setTimeout(x,10000));}
+}
+}catch(e){document.getElementById('status').innerText='Erreur. Vérifie ta clé. Ouvre via GitHub Pages, pas en fichier direct.';}
+}
+function stopAll(){RUN=false;document.getElementById('btnStart').style.display='block';document.getElementById('btnStop').style.display='none';document.getElementById('autoStatus').innerText='Arrêté. Total : '+CNT+' tâches.';}
+window.addEventListener('beforeunload', function(e){ if(RUN){ e.preventDefault(); e.returnValue='Le travail est en cours.'; }});
+</script></body></html>
