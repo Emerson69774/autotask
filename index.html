@@ -3,61 +3,47 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AutoTask ✨ - PR.social</title>
+<title>AutoTask - PR.social</title>
 <style>
-*{box-sizing:border-box} body{margin:0;font-family:system-ui;background:#0b1220;color:#fff;min-height:100vh}
-.header{background:linear-gradient(135deg,#ff7a00,#ffcc00,#2563eb);padding:26px 18px 30px;border-radius:0 0 28px 28px;text-align:center}
-.header h1{margin:0;font-size:30px;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.3)} .header p{margin:8px 0 0;color:#fff;font-weight:600}
-.wrap{padding:16px;max-width:620px;margin:auto}
-.stats{display:flex;gap:12px;margin:-14px 0 14px} .stat{flex:1;background:#fff;color:#111;border-radius:22px;padding:14px;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.25)} .stat b{font-size:26px;display:block} .stat span{font-size:12px;color:#64748b;font-weight:700}
-.card{background:#fff;color:#111;border-radius:24px;padding:18px;margin:12px 0;box-shadow:0 8px 20px rgba(0,0,0,.2)}
-label{font-weight:800;font-size:14px} input{width:100%;padding:14px;border-radius:16px;border:2px solid #e2e8f0;background:#f8fafc;margin-top:8px;font-size:15px}
-.btn{width:100%;padding:15px;border:none;border-radius:16px;background:linear-gradient(90deg,#ff7a00,#ffcc00);color:#111;font-weight:900;font-size:17px;margin-top:12px}
-.btn-blue{background:linear-gradient(90deg,#2563eb,#06b6d4);color:#fff}
-.row{display:flex;gap:10px} .row .btn{flex:1}
-.service{background:#f8fafc;border:2px solid #e2e8f0;border-radius:18px;padding:14px;margin:10px 0;display:flex;justify-content:space-between;align-items:center}
-.service b{font-size:15px} .price{background:linear-gradient(90deg,#ff7a00,#ffcc00);padding:6px 12px;border-radius:999px;font-weight:900;font-size:13px}
-.ok{background:#dcfce7;color:#166534;padding:12px;border-radius:14px;font-weight:800} .err{background:#fee2e2;color:#991b1b;padding:12px;border-radius:14px;font-weight:800} small{color:#64748b}
+*{box-sizing:border-box} body{margin:0;font-family:system-ui;background:#f8fafc;color:#0f172a}
+.top{background:#fff;padding:24px 18px;text-align:center;border-bottom:3px solid #ff7a00}
+.top h1{margin:0;font-size:28px} .top h1 span{color:#2563eb} .top p{color:#64748b;margin:6px 0 0}
+.wrap{max-width:600px;margin:auto;padding:16px}
+.card{background:#fff;border-radius:20px;padding:18px;margin:12px 0;box-shadow:0 4px 16px rgba(0,0,0,.06);border:1px solid #e2e8f0}
+label{font-weight:700;font-size:14px} input{width:100%;padding:14px;border-radius:14px;border:2px solid #e2e8f0;background:#fff;margin-top:8px;font-size:15px}
+.btn{width:100%;padding:15px;border:none;border-radius:14px;background:linear-gradient(90deg,#ff7a00,#ffcc00);font-weight:800;font-size:16px;margin-top:12px}
+.num{display:flex;gap:10px} .num div{flex:1;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:12px;text-align:center} .num b{font-size:24px;display:block} .num span{font-size:11px;color:#64748b;font-weight:700}
+.task{background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:14px;margin:10px 0} .task b{font-size:15px} .tag{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;background:#dbeafe;color:#1d4ed8} .tag2{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;background:#fef3c7;color:#92400e}
+.ok{background:#dcfce7;color:#166534;padding:12px;border-radius:12px;font-weight:700} .err{background:#fee2e2;color:#991b1b;padding:12px;border-radius:12px;font-weight:700} small{color:#64748b}
 </style>
 </head>
 <body>
-<div class="header"><h1>🤖 AutoTask ✨</h1><p>Automatise tes services PR.social<br>Orange • Jaune • Bleu</p></div>
+<div class="top"><h1>Auto<span>Task</span> ✨</h1><p>Simple, beau et qui travaille pour toi</p></div>
 <div class="wrap">
-<div class="stats">
-<div class="stat"><b id="nbServices">0</b><span>SERVICES</span></div>
-<div class="stat"><b id="nbTaches">0</b><span>TÂCHES FAITES</span></div>
-<div class="stat"><b id="statut">●</b><span>STATUT</span></div>
-</div>
-<div class="card">
-<label>🔑 Ta clé API PR.social</label>
-<input id="apiKey" type="password" placeholder="Colle ta clé ici...">
-<button class="btn" onclick="detect()">🔍 DÉTECTER MES SERVICES</button>
-<div id="result" style="margin-top:12px"></div>
-</div>
-<div class="card"><b>📦 Mes services</b><div id="list"><small>Touche DÉTECTER pour voir tes services ici.</small></div></div>
-<div class="card"><b>⚡ Actions</b><div class="row"><button class="btn btn-blue" onclick="creerTache()">➕ Créer tâche</button><button class="btn" onclick="detect()">🔄 Actualiser</button></div><small>Nombre de tâches faites : <b id="nbTaches2">0</b> — ça augmente à chaque tâche créée.</small></div>
+<div class="num"><div><b id="nbServices">0</b><span>SERVICES</span></div><div><b id="nbTaches">0</b><span>TÂCHES À FAIRE</span></div><div><b id="statut">○</b><span>STATUT</span></div></div>
+<div class="card"><label>🔑 Ta clé API PR.social</label><input id="apiKey" type="password" placeholder="Colle ta clé ici..."><button class="btn" onclick="detect()">🔍 CHERCHER LES TÂCHES À EXÉCUTER</button><div id="result" style="margin-top:12px"></div></div>
+<div class="card"><b>📋 Tâches à exécuter</b><div id="list"><small>Touche le bouton orange pour chercher tes tâches.</small></div></div>
 </div>
 <script>
-let taches = 0;
-function creerTache(){ taches++; document.getElementById('nbTaches').textContent=taches; document.getElementById('nbTaches2').textContent=taches; alert('✅ Tâche '+taches+' créée ! (démo)'); }
 async function detect(){
   const key=document.getElementById('apiKey').value.trim();
   const box=document.getElementById('result'), list=document.getElementById('list');
-  if(!key){ box.innerHTML='<div class="err">⚠️ Colle ta clé d’abord</div>'; return; }
-  box.innerHTML='<div class="ok">⏳ Connexion à PR.social...</div>'; list.innerHTML='<small>Chargement...</small>';
+  if(!key){ box.innerHTML='<div class="err">Colle ta clé d’abord</div>'; return; }
+  box.innerHTML='<div class="ok">⏳ Recherche des tâches...</div>'; list.innerHTML='<small>Chargement...</small>';
   try{
     const res=await fetch('/api/pr.js/pr?path=services&apiKey='+encodeURIComponent(key));
     const text=await res.text();
     let data; try{data=JSON.parse(text)}catch(e){data={raw:text}}
-    const arr=data.services||data.data||data.items||[];
-    const services=Array.isArray(arr)?arr:[];
-    document.getElementById('nbServices').textContent=services.length;
+    if(data && data.error){ box.innerHTML='<div class="err">❌ Clé invalide. Vérifie ta clé sur PR.social et recolle-la sans espace.</div>'; return; }
+    const arr=data.services||data.data||data.tasks||data.items||[];
+    const items=Array.isArray(arr)?arr:[];
+    document.getElementById('nbServices').textContent=items.length;
+    document.getElementById('nbTaches').textContent=items.length;
     document.getElementById('statut').textContent='✅';
-    if(services.length>0){
-      box.innerHTML='<div class="ok">✅ '+services.length+' services détectés !</div>';
-      list.innerHTML=services.map(s=>'<div class="service"><div><b>'+(s.name||s.title||'Service')+'</b><br><small>'+(s.id||'')+' • '+(s.category||'')+'</small></div><div class="price">'+(s.price||s.cost||'Voir')+'</div></div>').join('');
-      return;
-    } else { box.innerHTML='<div class="ok">✅ Connecté !</div>'; list.innerHTML='<small>'+text.slice(0,400)+'</small>'; return; }
+    if(items.length>0){
+      box.innerHTML='<div class="ok">✅ '+items.length+' tâches trouvées !</div>';
+      list.innerHTML=items.map(s=>'<div class="task"><div style="display:flex;justify-content:space-between"><b>'+(s.name||s.title||'Tâche')+'</b><span class="tag">À FAIRE</span></div><small>'+(s.id||'')+' • '+(s.category||s.type||'PR.social')+'</small><br><span class="tag2">'+(s.price||s.cost||'')+'</span></div>').join('');
+    } else { box.innerHTML='<div class="ok">✅ Connecté ! Aucune tâche pour le moment.</div>'; }
   }catch(e){ box.innerHTML='<div class="err">❌ Erreur : '+e.message+'</div>'; }
 }
 </script>
