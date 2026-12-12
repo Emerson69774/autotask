@@ -27,7 +27,6 @@ button{width:100%;padding:15px;border:0;border-radius:14px;font-weight:bold;font
 <div class="header"><div class="lang"><button onclick="setLang('fr')">FR</button> <button onclick="setLang('en')">EN</button></div><b>✦ Auto Task PR</b><p id="sub">Juste ta clé API. Le logiciel détecte tout seul tes comptes déjà liés dans PR.social.</p></div>
 <div class="wrap">
 <div class="warn"><b id="warnTitle">⚠️ GARDEZ CETTE PAGE OUVERTE</b><br><span id="warnText" style="font-size:13px;color:#92400e">Vous pouvez sortir pour aller dans Instagram / TikTok, faire votre tâche, et revenir ici. Mais ne balayez pas la page, ne fermez pas l'onglet.</span></div>
-
 <div class="card">
 <h3 id="t1">1. Ta clé API</h3>
 <p class="small" id="p1">Pas de mot de passe. Pas de cases réseaux sociaux. Juste ta clé. Le logiciel détecte tes comptes et lance le travail.</p>
@@ -39,10 +38,8 @@ button{width:100%;padding:15px;border:0;border-radius:14px;font-weight:bold;font
 <p id="autoStatus" class="small">En attente...</p>
 <div id="task"></div>
 </div>
-
 <div class="counter"><b id="count">0</b><br><span id="lCount">Tâches effectuées</span><br><span id="balance">Solde gagné : $0.00</span></div>
 </div>
-
 <script>
 let API='', SERVICES=[], ACCOUNTS=[], RUN=false, BAL=0, CNT=0, LANG='fr';
 const TXT={
@@ -52,7 +49,6 @@ en:{sub:'Just your API key. The software auto-detects your accounts already link
 function setLang(l){LANG=l;document.getElementById('sub').innerText=TXT[l].sub;document.getElementById('warnTitle').innerText=TXT[l].warnTitle;document.getElementById('warnText').innerText=TXT[l].warnText;document.getElementById('t1').innerText=TXT[l].t1;document.getElementById('p1').innerText=TXT[l].p1;document.getElementById('btnStart').innerText=TXT[l].btnStart;document.getElementById('btnStop').innerText=TXT[l].btnStop;document.getElementById('lCount').innerText=TXT[l].lCount;}
 let navLang=(navigator.language||'fr').toLowerCase();
 setLang(navLang.startsWith('en')?'en':'fr');
-
 function detectPlatform(name){
 let n=(name||'').toLowerCase();
 if(n.includes('tiktok')) return 'TikTok';
@@ -89,7 +85,11 @@ RUN=true; document.getElementById('btnStart').style.display='none'; document.get
 document.getElementById('status').innerText= LANG==='fr' ? 'Détection de tes comptes...' : 'Detecting your accounts...';
 try{
 let r1=await fetch('https://api.pr.social/api/v1/services?api_token='+encodeURIComponent(API));
-let d1=await r1.json(); SERVICES=d1.services||[];
+let t1=await r1.text();
+let d1={}; try{d1=JSON.parse(t1);}catch(e){ throw new Error('PR.social ne répond pas comme prévu. Réponse reçue : '+t1.slice(0,120)); }
+if(!r1.ok){ throw new Error('PR.social a refusé. Code '+r1.status+' : '+(d1.message||d1.error||t1.slice(0,120))); }
+SERVICES=d1.services||[];
+if(SERVICES.length===0){ throw new Error('Clé acceptée mais 0 service trouvé. Vérifie ta clé dans PR.social.'); }
 let accList=[];
 let tries=['https://api.pr.social/api/v1/accounts?api_token='+encodeURIComponent(API),'https://api.pr.social/api/v1/listAccounts?api_token='+encodeURIComponent(API)];
 for(let url of tries){try{let ra=await fetch(url); let da=await ra.json(); let arr=da.accounts||da.data||da||[]; if(Array.isArray(arr)&&arr.length>0){accList=arr;break;}}catch(e){}}
@@ -118,7 +118,11 @@ else{document.getElementById('autoStatus').innerText='Pas encore vérifié sur '
 await new Promise(x=>setTimeout(x,10000));
 }catch(e){await new Promise(x=>setTimeout(x,10000));}
 }
-}catch(e){document.getElementById('status').innerText='Erreur. Vérifie ta clé. Ouvre via GitHub Pages, pas en fichier direct.';}
+}catch(e){
+RUN=false; document.getElementById('btnStart').style.display='block'; document.getElementById('btnStop').style.display='none';
+document.getElementById('status').innerText='Erreur réelle : '+(e.message||e);
+document.getElementById('autoStatus').innerText='Le site marche sur Vercel. Le problème vient de la réponse de PR.social, pas du site.';
+}
 }
 function stopAll(){RUN=false;document.getElementById('btnStart').style.display='block';document.getElementById('btnStop').style.display='none';document.getElementById('autoStatus').innerText='Arrêté. Total : '+CNT+' tâches.';}
 window.addEventListener('beforeunload', function(e){ if(RUN){ e.preventDefault(); e.returnValue='Le travail est en cours.'; }});
