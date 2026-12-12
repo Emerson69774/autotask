@@ -13,7 +13,7 @@
 label{font-weight:700;font-size:14px} input{width:100%;padding:14px;border-radius:14px;border:2px solid #e2e8f0;background:#fff;margin-top:8px;font-size:15px}
 .btn{width:100%;padding:15px;border:none;border-radius:14px;background:linear-gradient(90deg,#ff7a00,#ffcc00);font-weight:800;font-size:16px;margin-top:12px}
 .num{display:flex;gap:10px} .num div{flex:1;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:12px;text-align:center} .num b{font-size:24px;display:block} .num span{font-size:11px;color:#64748b;font-weight:700}
-.task{background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:14px;margin:10px 0} .task b{font-size:15px} .tag{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;background:#dbeafe;color:#1d4ed8} .tag2{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;background:#fef3c7;color:#92400e}
+.task{background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:14px;margin:10px 0} .task b{font-size:15px} .tag{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;background:#dbeafe;color:#1d4ed8}
 .ok{background:#dcfce7;color:#166534;padding:12px;border-radius:12px;font-weight:700} .err{background:#fee2e2;color:#991b1b;padding:12px;border-radius:12px;font-weight:700} small{color:#64748b}
 </style>
 </head>
@@ -30,21 +30,24 @@ async function detect(){
   const box=document.getElementById('result'), list=document.getElementById('list');
   if(!key){ box.innerHTML='<div class="err">Colle ta clé d’abord</div>'; return; }
   box.innerHTML='<div class="ok">⏳ Recherche des tâches...</div>'; list.innerHTML='<small>Chargement...</small>';
-  try{
-    const res=await fetch('/api/pr.js/pr?path=services&apiKey='+encodeURIComponent(key));
-    const text=await res.text();
-    let data; try{data=JSON.parse(text)}catch(e){data={raw:text}}
-    if(data && data.error){ box.innerHTML='<div class="err">❌ Clé invalide. Vérifie ta clé sur PR.social et recolle-la sans espace.</div>'; return; }
-    const arr=data.services||data.data||data.tasks||data.items||[];
-    const items=Array.isArray(arr)?arr:[];
-    document.getElementById('nbServices').textContent=items.length;
-    document.getElementById('nbTaches').textContent=items.length;
-    document.getElementById('statut').textContent='✅';
-    if(items.length>0){
-      box.innerHTML='<div class="ok">✅ '+items.length+' tâches trouvées !</div>';
-      list.innerHTML=items.map(s=>'<div class="task"><div style="display:flex;justify-content:space-between"><b>'+(s.name||s.title||'Tâche')+'</b><span class="tag">À FAIRE</span></div><small>'+(s.id||'')+' • '+(s.category||s.type||'PR.social')+'</small><br><span class="tag2">'+(s.price||s.cost||'')+'</span></div>').join('');
-    } else { box.innerHTML='<div class="ok">✅ Connecté ! Aucune tâche pour le moment.</div>'; }
-  }catch(e){ box.innerHTML='<div class="err">❌ Erreur : '+e.message+'</div>'; }
+  const base='https://api.pr.social/api/v1/services?api_token='+encodeURIComponent(key)+'&api_key='+encodeURIComponent(key);
+  const urls=['https://corsproxy.io/?url='+encodeURIComponent(base),'https://api.allorigins.win/raw?url='+encodeURIComponent(base)];
+  for(const u of urls){
+    try{
+      const res=await fetch(u,{headers:{'Authorization':'Bearer '+key,'X-Api-Key':key,'Api-Key':key}});
+      const text=await res.text();
+      let data; try{data=JSON.parse(text)}catch(e){continue}
+      if(data && data.error) continue;
+      const arr=data.services||data.data||data.tasks||data.items||[];
+      const items=Array.isArray(arr)?arr:[];
+      document.getElementById('nbServices').textContent=items.length;
+      document.getElementById('nbTaches').textContent=items.length;
+      document.getElementById('statut').textContent='✅';
+      if(items.length>0){ box.innerHTML='<div class="ok">✅ '+items.length+' tâches trouvées !</div>'; list.innerHTML=items.map(s=>'<div class="task"><b>'+(s.name||s.title||'Tâche')+'</b><br><small>'+(s.id||'')+'</small> <span class="tag">À FAIRE</span></div>').join(''); return; }
+      else { box.innerHTML='<div class="ok">✅ Connecté !</div>'; list.innerHTML='<small>'+text.slice(0,400)+'</small>'; return; }
+    }catch(e){ continue; }
+  }
+  box.innerHTML='<div class="err">❌ Clé invalide ou PR.social ne répond pas. Vérifie ta clé et réessaie.</div>';
 }
 </script>
 </body>
