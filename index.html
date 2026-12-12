@@ -1,54 +1,314 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AutoTask - PR.social</title>
+<meta name="theme-color" content="#0a4dff">
+<title>Super Social - AutoTask</title>
+
 <style>
-*{box-sizing:border-box} body{margin:0;font-family:system-ui;background:#f8fafc;color:#0f172a}
-.top{background:#fff;padding:24px 18px;text-align:center;border-bottom:3px solid #ff7a00}
-.top h1{margin:0;font-size:28px} .top h1 span{color:#2563eb} .top p{color:#64748b;margin:6px 0 0}
-.wrap{max-width:600px;margin:auto;padding:16px}
-.card{background:#fff;border-radius:20px;padding:18px;margin:12px 0;box-shadow:0 4px 16px rgba(0,0,0,.06);border:1px solid #e2e8f0}
-label{font-weight:700;font-size:14px} input{width:100%;padding:14px;border-radius:14px;border:2px solid #e2e8f0;background:#fff;margin-top:8px;font-size:15px}
-.btn{width:100%;padding:15px;border:none;border-radius:14px;background:linear-gradient(90deg,#ff7a00,#ffcc00);font-weight:800;font-size:16px;margin-top:12px}
-.num{display:flex;gap:10px} .num div{flex:1;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:12px;text-align:center} .num b{font-size:24px;display:block} .num span{font-size:11px;color:#64748b;font-weight:700}
-.task{background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:14px;margin:10px 0} .task b{font-size:15px} .tag{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;background:#dbeafe;color:#1d4ed8}
-.ok{background:#dcfce7;color:#166534;padding:12px;border-radius:12px;font-weight:700} .err{background:#fee2e2;color:#991b1b;padding:12px;border-radius:12px;font-weight:700} small{color:#64748b}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:system-ui,Arial,sans-serif;
+ background:#f5f7fb;
+ color:#0f172a;
+}
+.top{
+ background:#fff;
+ padding:24px 18px;
+ text-align:center;
+ border-bottom:3px solid #ff7a00;
+}
+.top h1{margin:0;font-size:29px}
+.top h1 span{color:#2563eb}
+.top p{color:#64748b;margin:7px 0 0;font-size:14px}
+.wrap{max-width:650px;margin:auto;padding:16px}
+.stats{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:9px;
+}
+.stat{
+ background:white;
+ border:1px solid #e2e8f0;
+ border-radius:16px;
+ padding:13px 5px;
+ text-align:center;
+}
+.stat b{font-size:23px;display:block}
+.stat span{font-size:10px;color:#64748b;font-weight:800}
+.card{
+ background:white;
+ border-radius:20px;
+ padding:18px;
+ margin:13px 0;
+ box-shadow:0 4px 16px rgba(0,0,0,.05);
+ border:1px solid #e2e8f0;
+}
+label{font-size:14px;font-weight:800}
+input{
+ width:100%;
+ padding:15px;
+ border-radius:13px;
+ border:2px solid #e2e8f0;
+ margin-top:9px;
+ font-size:15px;
+}
+input:focus{outline:none;border-color:#2563eb}
+.btn{
+ width:100%;
+ padding:15px;
+ border:0;
+ border-radius:14px;
+ background:linear-gradient(90deg,#ff7a00,#ffcc00);
+ font-size:15px;
+ font-weight:850;
+ margin-top:12px;
+ cursor:pointer;
+}
+.btn:disabled{opacity:.6}
+.btn-stop{
+ background:#fee2e2;
+ color:#991b1b;
+}
+.message{
+ padding:12px;
+ border-radius:12px;
+ margin-top:12px;
+ font-size:14px;
+ font-weight:700;
+ overflow-wrap:anywhere;
+}
+.ok{background:#dcfce7;color:#166534}
+.err{background:#fee2e2;color:#991b1b}
+.info{background:#dbeafe;color:#1e40af}
+.task{
+ background:#f8fafc;
+ border:1px solid #e2e8f0;
+ border-radius:14px;
+ padding:14px;
+ margin:10px 0;
+}
+.task b{font-size:14px}
+.tag{
+ display:inline-block;
+ background:#dbeafe;
+ color:#1d4ed8;
+ padding:4px 9px;
+ border-radius:30px;
+ font-size:11px;
+ font-weight:800;
+}
+small{color:#64748b}
+.empty{padding:12px 0;color:#64748b;font-size:13px}
+.footer{
+ text-align:center;
+ padding:15px;
+ color:#64748b;
+ font-size:11px;
+}
 </style>
 </head>
+
 <body>
-<div class="top"><h1>Auto<span>Task</span> ✨</h1><p>Simple, beau et qui travaille pour toi</p></div>
-<div class="wrap">
-<div class="num"><div><b id="nbServices">0</b><span>SERVICES</span></div><div><b id="nbTaches">0</b><span>TÂCHES À FAIRE</span></div><div><b id="statut">○</b><span>STATUT</span></div></div>
-<div class="card"><label>🔑 Ta clé API PR.social</label><input id="apiKey" type="password" placeholder="Colle ta clé ici..."><button class="btn" onclick="detect()">🔍 CHERCHER LES TÂCHES À EXÉCUTER</button><div id="result" style="margin-top:12px"></div></div>
-<div class="card"><b>📋 Tâches à exécuter</b><div id="list"><small>Touche le bouton orange pour chercher tes tâches.</small></div></div>
+
+<header class="top">
+<h1>Super <span>Social</span> ✨</h1>
+<p>Ton espace de gestion des services PR.social</p>
+</header>
+
+<main class="wrap">
+
+<section class="stats">
+ <div class="stat">
+  <b id="nbServices">0</b>
+  <span>SERVICES</span>
+ </div>
+ <div class="stat">
+  <b id="nbTaches">0</b>
+  <span>DISPONIBLES</span>
+ </div>
+ <div class="stat">
+  <b id="statut">○</b>
+  <span>STATUT</span>
+ </div>
+</section>
+
+<section class="card">
+ <label for="apiKey">🔑 Ta clé API PR.social</label>
+
+ <input
+  type="password"
+  id="apiKey"
+  placeholder="Colle ta clé API ici..."
+  autocomplete="off"
+ >
+
+ <button class="btn" id="connectBtn" onclick="detect()">
+ 🔍 VÉRIFIER ET CHERCHER LES SERVICES
+ </button>
+
+ <div id="result"></div>
+
+ <p>
+  <small>
+  Chaque client utilise sa propre clé API.
+  La clé n'est pas conservée dans le navigateur.
+  </small>
+ </p>
+</section>
+
+<section class="card">
+ <b>📋 Services disponibles</b>
+ <div id="list" class="empty">
+ Colle ta clé API pour consulter les services.
+ </div>
+</section>
+
+<div class="footer">
+ Super Social © 2026
 </div>
+
+</main>
+
 <script>
-async function detect(){
-  const key=document.getElementById('apiKey').value.trim();
-  const box=document.getElementById('result'), list=document.getElementById('list');
-  if(!key){ box.innerHTML='<div class="err">Colle ta clé d’abord</div>'; return; }
-  box.innerHTML='<div class="ok">⏳ Recherche des tâches...</div>'; list.innerHTML='<small>Chargement...</small>';
-  const base='https://api.pr.social/api/v1/services?api_token='+encodeURIComponent(key)+'&api_key='+encodeURIComponent(key);
-  const urls=['https://corsproxy.io/?url='+encodeURIComponent(base),'https://api.allorigins.win/raw?url='+encodeURIComponent(base)];
-  for(const u of urls){
-    try{
-      const res=await fetch(u,{headers:{'Authorization':'Bearer '+key,'X-Api-Key':key,'Api-Key':key}});
-      const text=await res.text();
-      let data; try{data=JSON.parse(text)}catch(e){continue}
-      if(data && data.error) continue;
-      const arr=data.services||data.data||data.tasks||data.items||[];
-      const items=Array.isArray(arr)?arr:[];
-      document.getElementById('nbServices').textContent=items.length;
-      document.getElementById('nbTaches').textContent=items.length;
-      document.getElementById('statut').textContent='✅';
-      if(items.length>0){ box.innerHTML='<div class="ok">✅ '+items.length+' tâches trouvées !</div>'; list.innerHTML=items.map(s=>'<div class="task"><b>'+(s.name||s.title||'Tâche')+'</b><br><small>'+(s.id||'')+'</small> <span class="tag">À FAIRE</span></div>').join(''); return; }
-      else { box.innerHTML='<div class="ok">✅ Connecté !</div>'; list.innerHTML='<small>'+text.slice(0,400)+'</small>'; return; }
-    }catch(e){ continue; }
-  }
-  box.innerHTML='<div class="err">❌ Clé invalide ou PR.social ne répond pas. Vérifie ta clé et réessaie.</div>';
+const el = id => document.getElementById(id);
+
+function message(text,type){
+ const box=el("result");
+ box.replaceChildren();
+
+ const div=document.createElement("div");
+ div.className="message "+type;
+ div.textContent=text;
+ box.appendChild(div);
 }
+
+function renderServices(services){
+ const list=el("list");
+ list.replaceChildren();
+
+ let total=0;
+
+ services.forEach(service=>{
+  total+=Number(service.available||0);
+
+  const card=document.createElement("div");
+  card.className="task";
+
+  const name=document.createElement("b");
+  name.textContent=service.name||"Service";
+
+  const br=document.createElement("br");
+
+  const tag=document.createElement("span");
+  tag.className="tag";
+  tag.textContent=
+   Number(service.available||0)+" disponible(s)";
+
+  const info=document.createElement("small");
+  info.textContent=
+   "ID : "+(service.service_id??"Non indiqué");
+
+  card.append(name,br,tag,br,info);
+  list.appendChild(card);
+ });
+
+ el("nbServices").textContent=services.length;
+ el("nbTaches").textContent=total;
+
+ if(services.length===0){
+  list.className="empty";
+  list.textContent=
+   "Connexion réussie, mais aucun service disponible.";
+ }else{
+  list.className="";
+ }
+}
+
+async function detect(){
+
+ const key=el("apiKey").value.trim();
+ const button=el("connectBtn");
+
+ if(!key){
+  message("Colle ta clé API avant de continuer.","err");
+  return;
+ }
+
+ if(!key.startsWith("prsa_")){
+  message(
+   "Format de clé incorrect. Vérifie ta clé PR.social.",
+   "err"
+  );
+  return;
+ }
+
+ button.disabled=true;
+ button.textContent="⏳ CONNEXION...";
+ el("statut").textContent="…";
+ el("list").textContent="Recherche des services...";
+
+ message("Connexion à PR.social en cours...","info");
+
+ try{
+
+  const response=await fetch("/api/pr",{
+   method:"POST",
+   headers:{
+    "Content-Type":"application/json"
+   },
+   body:JSON.stringify({
+    api_token:key
+   })
+  });
+
+  const data=await response.json();
+
+  if(!response.ok || data.error){
+   throw new Error(data.error||"Erreur de connexion");
+  }
+
+  if(!Array.isArray(data.services)){
+   throw new Error("Réponse PR.social inattendue.");
+  }
+
+  el("statut").textContent="✅";
+
+  renderServices(data.services);
+
+  message(
+   "Connexion réussie ! Les services ont été chargés.",
+   "ok"
+  );
+
+ }catch(error){
+
+  el("statut").textContent="❌";
+  el("nbServices").textContent="0";
+  el("nbTaches").textContent="0";
+
+  el("list").textContent="Impossible de charger les services.";
+
+  message(
+   "Erreur : "+error.message,
+   "err"
+  );
+
+ }finally{
+
+  button.disabled=false;
+  button.textContent=
+   "🔍 VÉRIFIER ET CHERCHER LES SERVICES";
+ }
+}
+
+el("apiKey").addEventListener("keydown",event=>{
+ if(event.key==="Enter")detect();
+});
 </script>
+
 </body>
 </html>
