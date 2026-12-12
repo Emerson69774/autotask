@@ -5,19 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AutoTask ✨ - PR.social</title>
 <style>
-*{box-sizing:border-box} body{margin:0;font-family:system-ui;background:linear-gradient(180deg,#0f172a,#1e1b4b);color:#fff;min-height:100vh}
-.top{padding:22px 18px 0;text-align:center} .top h1{margin:0;font-size:28px} .top p{color:#c7d2fe;margin:6px 0 0}
-.card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(10px);border-radius:20px;padding:18px;margin:16px}
-label{font-weight:700;font-size:14px} input{width:100%;padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:#0f172a;color:#fff;margin-top:8px;font-size:15px}
-.btn{width:100%;padding:15px;border:none;border-radius:14px;background:linear-gradient(90deg,#22c55e,#06b6d4);color:#fff;font-weight:800;font-size:17px;margin-top:12px}
-.btn2{background:#fff;color:#111} .row{display:flex;gap:10px} .row .btn{flex:1}
-.service{background:#fff;color:#111;border-radius:16px;padding:14px;margin:10px 0;display:flex;justify-content:space-between;align-items:center}
-.service b{font-size:15px} .price{background:#dcfce7;padding:6px 10px;border-radius:999px;font-weight:800;font-size:13px}
-small{color:#94a3b8} .ok{background:#dcfce7;color:#166534;padding:12px;border-radius:12px;font-weight:700} .err{background:#fee2e2;color:#991b1b;padding:12px;border-radius:12px;font-weight:700}
+*{box-sizing:border-box} body{margin:0;font-family:system-ui;background:#0b1220;color:#fff;min-height:100vh}
+.header{background:linear-gradient(135deg,#ff7a00,#ffcc00,#2563eb);padding:26px 18px 30px;border-radius:0 0 28px 28px;text-align:center}
+.header h1{margin:0;font-size:30px;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.3)} .header p{margin:8px 0 0;color:#fff;font-weight:600}
+.wrap{padding:16px;max-width:620px;margin:auto}
+.stats{display:flex;gap:12px;margin:-14px 0 14px} .stat{flex:1;background:#fff;color:#111;border-radius:22px;padding:14px;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.25)} .stat b{font-size:26px;display:block} .stat span{font-size:12px;color:#64748b;font-weight:700}
+.card{background:#fff;color:#111;border-radius:24px;padding:18px;margin:12px 0;box-shadow:0 8px 20px rgba(0,0,0,.2)}
+label{font-weight:800;font-size:14px} input{width:100%;padding:14px;border-radius:16px;border:2px solid #e2e8f0;background:#f8fafc;margin-top:8px;font-size:15px}
+.btn{width:100%;padding:15px;border:none;border-radius:16px;background:linear-gradient(90deg,#ff7a00,#ffcc00);color:#111;font-weight:900;font-size:17px;margin-top:12px}
+.btn-blue{background:linear-gradient(90deg,#2563eb,#06b6d4);color:#fff}
+.row{display:flex;gap:10px} .row .btn{flex:1}
+.service{background:#f8fafc;border:2px solid #e2e8f0;border-radius:18px;padding:14px;margin:10px 0;display:flex;justify-content:space-between;align-items:center}
+.service b{font-size:15px} .price{background:linear-gradient(90deg,#ff7a00,#ffcc00);padding:6px 12px;border-radius:999px;font-weight:900;font-size:13px}
+.ok{background:#dcfce7;color:#166534;padding:12px;border-radius:14px;font-weight:800} .err{background:#fee2e2;color:#991b1b;padding:12px;border-radius:14px;font-weight:800} small{color:#64748b}
 </style>
 </head>
 <body>
-<div class="top"><h1>🤖 AutoTask ✨</h1><p>Automatise tes services PR.social<br>Beau, simple et rapide</p></div>
+<div class="header"><h1>🤖 AutoTask ✨</h1><p>Automatise tes services PR.social<br>Orange • Jaune • Bleu</p></div>
+<div class="wrap">
+<div class="stats">
+<div class="stat"><b id="nbServices">0</b><span>SERVICES</span></div>
+<div class="stat"><b id="nbTaches">0</b><span>TÂCHES FAITES</span></div>
+<div class="stat"><b id="statut">●</b><span>STATUT</span></div>
+</div>
 <div class="card">
 <label>🔑 Ta clé API PR.social</label>
 <input id="apiKey" type="password" placeholder="Colle ta clé ici...">
@@ -25,30 +35,30 @@ small{color:#94a3b8} .ok{background:#dcfce7;color:#166534;padding:12px;border-ra
 <div id="result" style="margin-top:12px"></div>
 </div>
 <div class="card"><b>📦 Mes services</b><div id="list"><small>Touche DÉTECTER pour voir tes services ici.</small></div></div>
-<div class="card"><b>⚡ Action rapide</b><div class="row"><button class="btn btn2" onclick="alert('Bientôt : Créer une tâche')">➕ Créer tâche</button><button class="btn btn2" onclick="detect()">🔄 Actualiser</button></div></div>
+<div class="card"><b>⚡ Actions</b><div class="row"><button class="btn btn-blue" onclick="creerTache()">➕ Créer tâche</button><button class="btn" onclick="detect()">🔄 Actualiser</button></div><small>Nombre de tâches faites : <b id="nbTaches2">0</b> — ça augmente à chaque tâche créée.</small></div>
+</div>
 <script>
+let taches = 0;
+function creerTache(){ taches++; document.getElementById('nbTaches').textContent=taches; document.getElementById('nbTaches2').textContent=taches; alert('✅ Tâche '+taches+' créée ! (démo)'); }
 async function detect(){
   const key=document.getElementById('apiKey').value.trim();
   const box=document.getElementById('result'), list=document.getElementById('list');
   if(!key){ box.innerHTML='<div class="err">⚠️ Colle ta clé d’abord</div>'; return; }
   box.innerHTML='<div class="ok">⏳ Connexion à PR.social...</div>'; list.innerHTML='<small>Chargement...</small>';
-  const target='https://api.pr.social/api/v1/services';
-  const urls=['https://corsproxy.io/?url='+encodeURIComponent(target),'https://api.allorigins.win/raw?url='+encodeURIComponent(target)];
-  for(const u of urls){
-    try{
-      const res=await fetch(u,{headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json'}});
-      const text=await res.text(); if(!res.ok) continue;
-      let data; try{data=JSON.parse(text)}catch(e){data={raw:text}}
-      const arr=data.services||data.data||data.items||[];
-      const services=Array.isArray(arr)?arr:[];
-      if(services.length>0){
-        box.innerHTML='<div class="ok">✅ '+services.length+' services détectés !</div>';
-        list.innerHTML=services.map(s=>'<div class="service"><div><b>'+(s.name||s.title||'Service')+'</b><br><small>'+(s.id||'')+' • '+(s.category||'')+'</small></div><div class="price">'+(s.price||s.cost||'Voir')+'</div></div>').join('');
-        return;
-      } else { box.innerHTML='<div class="ok">✅ Connecté !</div>'; list.innerHTML='<small>'+text.slice(0,400)+'</small>'; return; }
-    }catch(e){ continue; }
-  }
-  box.innerHTML='<div class="err">❌ PR.social ne répond pas. Réessaie.</div>';
+  try{
+    const res=await fetch('/api/pr.js/pr?path=services&apiKey='+encodeURIComponent(key));
+    const text=await res.text();
+    let data; try{data=JSON.parse(text)}catch(e){data={raw:text}}
+    const arr=data.services||data.data||data.items||[];
+    const services=Array.isArray(arr)?arr:[];
+    document.getElementById('nbServices').textContent=services.length;
+    document.getElementById('statut').textContent='✅';
+    if(services.length>0){
+      box.innerHTML='<div class="ok">✅ '+services.length+' services détectés !</div>';
+      list.innerHTML=services.map(s=>'<div class="service"><div><b>'+(s.name||s.title||'Service')+'</b><br><small>'+(s.id||'')+' • '+(s.category||'')+'</small></div><div class="price">'+(s.price||s.cost||'Voir')+'</div></div>').join('');
+      return;
+    } else { box.innerHTML='<div class="ok">✅ Connecté !</div>'; list.innerHTML='<small>'+text.slice(0,400)+'</small>'; return; }
+  }catch(e){ box.innerHTML='<div class="err">❌ Erreur : '+e.message+'</div>'; }
 }
 </script>
 </body>
